@@ -1,10 +1,11 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerAttack : MonoBehaviour
 {
-    private WeaponManager weaponManager;
+
+    private WeaponManager weapon_Manager;
 
     public float fireRate = 15f;
     private float nextTimeToFire;
@@ -17,18 +18,18 @@ public class PlayerAttack : MonoBehaviour
 
     private GameObject crosshair;
 
-    private bool isAiming;
+    private bool is_Aiming;
 
     [SerializeField]
-    private GameObject arrowPrefab, spearPrefab;
+    private GameObject arrow_Prefab, spear_Prefab;
 
     [SerializeField]
-    private Transform arrowBowStartPosition;
+    private Transform arrow_Bow_StartPosition;
 
     void Awake()
     {
 
-        weaponManager = GetComponent<WeaponManager>();
+        weapon_Manager = GetComponent<WeaponManager>();
 
         zoomCameraAnim = transform.Find(Tags.LOOK_ROOT)
                                   .transform.Find(Tags.ZOOM_CAMERA).GetComponent<Animator>();
@@ -39,10 +40,10 @@ public class PlayerAttack : MonoBehaviour
 
     }
 
-    // Start is called before the first frame update
+    // Use this for initialization
     void Start()
     {
-        
+
     }
 
     // Update is called once per frame
@@ -56,7 +57,7 @@ public class PlayerAttack : MonoBehaviour
     {
 
         // if we have assault riffle
-        if (weaponManager.GetCurrentSelectedWeapon().fireType == WeaponFireType.MULTIPLE)
+        if (weapon_Manager.GetCurrentSelectedWeapon().fireType == WeaponFireType.MULTIPLE)
         {
 
             // if we press and hold left mouse click AND
@@ -66,7 +67,7 @@ public class PlayerAttack : MonoBehaviour
 
                 nextTimeToFire = Time.time + 1f / fireRate;
 
-                weaponManager.GetCurrentSelectedWeapon().ShootAnimation();
+                weapon_Manager.GetCurrentSelectedWeapon().ShootAnimation();
 
                 BulletFired();
 
@@ -82,16 +83,16 @@ public class PlayerAttack : MonoBehaviour
             {
 
                 // handle axe
-                if (weaponManager.GetCurrentSelectedWeapon().tag == Tags.AXE_TAG)
+                if (weapon_Manager.GetCurrentSelectedWeapon().tag == Tags.AXE_TAG)
                 {
-                    weaponManager.GetCurrentSelectedWeapon().ShootAnimation();
+                    weapon_Manager.GetCurrentSelectedWeapon().ShootAnimation();
                 }
 
                 // handle shoot
-                if (weaponManager.GetCurrentSelectedWeapon().bulletType == WeaponBulletType.BULLET)
+                if (weapon_Manager.GetCurrentSelectedWeapon().bulletType == WeaponBulletType.BULLET)
                 {
 
-                    weaponManager.GetCurrentSelectedWeapon().ShootAnimation();
+                    weapon_Manager.GetCurrentSelectedWeapon().ShootAnimation();
 
                     BulletFired();
 
@@ -100,12 +101,12 @@ public class PlayerAttack : MonoBehaviour
                 {
 
                     // we have an arrow or spear
-                    if (isAiming)
+                    if (is_Aiming)
                     {
 
-                        weaponManager.GetCurrentSelectedWeapon().ShootAnimation();
+                        weapon_Manager.GetCurrentSelectedWeapon().ShootAnimation();
 
-                        if (weaponManager.GetCurrentSelectedWeapon().bulletType
+                        if (weapon_Manager.GetCurrentSelectedWeapon().bulletType
                            == WeaponBulletType.ARROW)
                         {
 
@@ -113,7 +114,7 @@ public class PlayerAttack : MonoBehaviour
                             ThrowArrowOrSpear(true);
 
                         }
-                        else if (weaponManager.GetCurrentSelectedWeapon().bulletType
+                        else if (weapon_Manager.GetCurrentSelectedWeapon().bulletType
                                 == WeaponBulletType.SPEAR)
                         {
 
@@ -124,20 +125,20 @@ public class PlayerAttack : MonoBehaviour
 
                     }
 
-                }
+                } // else
 
 
             }
 
         }
 
-    }
+    } // weapon shoot
 
     void ZoomInAndOut()
     {
 
         // we are going to aim with our camera on the weapon
-        if (weaponManager.GetCurrentSelectedWeapon().weaponAim == WeaponAim.AIM)
+        if (weapon_Manager.GetCurrentSelectedWeapon().weaponAim == WeaponAim.AIM)
         {
 
             // if we press and hold right mouse button
@@ -160,24 +161,24 @@ public class PlayerAttack : MonoBehaviour
 
         } // if we need to zoom the weapon
 
-        if (weaponManager.GetCurrentSelectedWeapon().weaponAim == WeaponAim.SELF_AIM)
+        if (weapon_Manager.GetCurrentSelectedWeapon().weaponAim == WeaponAim.SELF_AIM)
         {
 
             if (Input.GetMouseButtonDown(1))
             {
 
-                weaponManager.GetCurrentSelectedWeapon().Aim(true);
+                weapon_Manager.GetCurrentSelectedWeapon().Aim(true);
 
-                isAiming = true;
+                is_Aiming = true;
 
             }
 
             if (Input.GetMouseButtonUp(1))
             {
 
-                weaponManager.GetCurrentSelectedWeapon().Aim(false);
+                weapon_Manager.GetCurrentSelectedWeapon().Aim(false);
 
-                isAiming = false;
+                is_Aiming = false;
 
             }
 
@@ -191,8 +192,8 @@ public class PlayerAttack : MonoBehaviour
         if (throwArrow)
         {
 
-            GameObject arrow = Instantiate(arrowPrefab);
-            arrow.transform.position = arrowBowStartPosition.position;
+            GameObject arrow = Instantiate(arrow_Prefab);
+            arrow.transform.position = arrow_Bow_StartPosition.position;
 
             arrow.GetComponent<ArrowBowScript>().Launch(mainCam);
 
@@ -200,14 +201,12 @@ public class PlayerAttack : MonoBehaviour
         else
         {
 
-            GameObject spear = Instantiate(spearPrefab);
-            spear.transform.position = arrowBowStartPosition.position;
+            GameObject spear = Instantiate(spear_Prefab);
+            spear.transform.position = arrow_Bow_StartPosition.position;
 
             spear.GetComponent<ArrowBowScript>().Launch(mainCam);
 
         }
-
-
     }
 
     void BulletFired()
@@ -220,10 +219,11 @@ public class PlayerAttack : MonoBehaviour
 
             if (hit.transform.tag == Tags.ENEMY_TAG)
             {
-                // hit.transform.GetComponent<HealthScript>().ApplyDamage(damage);
+                hit.transform.GetComponent<HealthScript>().ApplyDamage(damage);
             }
 
         }
 
     }
+
 }

@@ -1,28 +1,20 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class PlayerStats : MonoBehaviour
 {
-    [SerializeField]
-    private Image healthStats, staminaStats;
+    [SerializeField] private Image healthStats;
+    [SerializeField] private Image staminaStats;
 
     public void DisplayHealthStats(float healthValue)
     {
-
-        healthValue /= 100f;
-
-        healthStats.fillAmount = healthValue;
-
+        if (healthStats != null)
+            healthStats.fillAmount = Mathf.Clamp01(healthValue / 100f);
     }
 
     public void DisplayStaminaStats(float staminaValue)
     {
-
-        staminaValue /= 100f;
-
-        staminaStats.fillAmount = staminaValue;
-
+        if (staminaStats != null)
+            staminaStats.fillAmount = Mathf.Clamp01(staminaValue / 100f);
     }
 }

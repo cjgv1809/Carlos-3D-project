@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class ArrowBowScript : MonoBehaviour
 {
-
     private Rigidbody myBody;
 
     public float speed = 30f;
@@ -18,7 +17,6 @@ public class ArrowBowScript : MonoBehaviour
         myBody = GetComponent<Rigidbody>();
     }
 
-    // Use this for initialization
     void Start()
     {
         Invoke("DeactivateGameObject", deactivateTimer);
@@ -26,34 +24,37 @@ public class ArrowBowScript : MonoBehaviour
 
     public void Launch(Camera mainCamera)
     {
-
+        if (mainCamera == null) return;
         myBody.velocity = mainCamera.transform.forward * speed;
-
         transform.LookAt(transform.position + myBody.velocity);
-
     }
 
     void DeactivateGameObject()
     {
         if (gameObject.activeInHierarchy)
-        {
             gameObject.SetActive(false);
-        }
     }
 
     void OnTriggerEnter(Collider target)
     {
-
-        // after we touch an enemy deactivate game object
-        if (target.tag == Tags.ENEMY_TAG)
+        if (target.CompareTag(Tags.ENEMY_TAG))
         {
-
-            //target.GetComponent<HealthScript>().ApplyDamage(damage);
-
+            // Use GetComponentInParent instead of GetComponent
+            var h = target.GetComponentInParent<HealthScript>();
+            if (h != null)
+            {
+                h.ApplyDamage(damage);
+                Debug.Log("Arrow hit: " + target.name);
+            }
             gameObject.SetActive(false);
-
         }
-
+        else
+        {
+            // Arrow sticks to wall
+            myBody.velocity = Vector3.zero;
+            myBody.isKinematic = true;
+            transform.parent = target.transform;
+            Invoke("DeactivateGameObject", 2f);
+        }
     }
-
 }

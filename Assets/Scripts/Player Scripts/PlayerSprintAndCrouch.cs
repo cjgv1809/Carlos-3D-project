@@ -1,53 +1,54 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerSprintAndCrouch : MonoBehaviour
 {
+
     private PlayerMovement playerMovement;
 
-    public float sprintSpeed = 10f;
-    public float moveSpeed = 5f;
-    public float crouchSpeed = 2f;
+    public float sprint_Speed = 10f;
+    public float move_Speed = 5f;
+    public float crouch_Speed = 2f;
 
-    private Transform lookRoot;
-    private float standHeight = 1.6f;
-    private float crouchHeight = 1f;
+    private Transform look_Root;
+    private float stand_Height = 1.6f;
+    private float crouch_Height = 1f;
 
-    private bool isCrouching;
+    private bool is_Crouching;
 
-    private PlayerFootsteps playerFootsteps;
+    private PlayerFootsteps player_Footsteps;
 
-    private float sprintVolume = 1f;
-    private float crouchVolume = 0.1f;
-    private float walkVolumeMin = 0.2f, walkVolumeMax = 0.6f;
+    private float sprint_Volume = 1f;
+    private float crouch_Volume = 0.1f;
+    private float walk_Volume_Min = 0.2f, walk_Volume_Max = 0.6f;
 
-    private float walkStepDistance = 0.4f;
-    private float sprintStepDistance = 0.25f;
-    private float crouchStepDistance = 0.5f;
+    private float walk_Step_Distance = 0.4f;
+    private float sprint_Step_Distance = 0.25f;
+    private float crouch_Step_Distance = 0.5f;
 
-    private PlayerStats playerStats;
+    private PlayerStats player_Stats;
 
-    private float sprintValue = 100f;
-    public float sprintTreshold = 10f;
+    private float sprint_Value = 100f;
+    public float sprint_Treshold = 10f;
+
     void Awake()
     {
 
         playerMovement = GetComponent<PlayerMovement>();
 
-        lookRoot = transform.GetChild(0);
+        look_Root = transform.GetChild(0);
 
-        playerFootsteps = GetComponentInChildren<PlayerFootsteps>();
+        player_Footsteps = GetComponentInChildren<PlayerFootsteps>();
 
-        playerStats = GetComponent<PlayerStats>();
+        player_Stats = GetComponent<PlayerStats>();
 
     }
-    // Start is called before the first frame update
     void Start()
     {
-        playerFootsteps.volumeMin = walkVolumeMin;
-        playerFootsteps.volumeMax = walkVolumeMax;
-        playerFootsteps.stepDistance = walkStepDistance;
+        player_Footsteps.volumeMin = walk_Volume_Min;
+        player_Footsteps.volumeMax = walk_Volume_Max;
+        player_Footsteps.stepDistance = walk_Step_Distance;
     }
 
     // Update is called once per frame
@@ -61,73 +62,75 @@ public class PlayerSprintAndCrouch : MonoBehaviour
     {
 
         // if we have stamina we can sprint
-        if (sprintValue > 0f)
+        if (sprint_Value > 0f)
         {
 
-            if (Input.GetKeyDown(KeyCode.LeftShift) && !isCrouching)
+            if (Input.GetKeyDown(KeyCode.LeftShift) && !is_Crouching)
             {
 
-                playerMovement.speed = sprintSpeed;
+                playerMovement.speed = sprint_Speed;
 
-                playerFootsteps.stepDistance = sprintStepDistance;
-                playerFootsteps.volumeMin = sprintVolume;
-                playerFootsteps.volumeMax = sprintVolume;
+                player_Footsteps.stepDistance = sprint_Step_Distance;
+                player_Footsteps.volumeMin = sprint_Volume;
+                player_Footsteps.volumeMax = sprint_Volume;
 
             }
 
         }
 
-        if (Input.GetKeyUp(KeyCode.LeftShift) && !isCrouching)
+        if (Input.GetKeyUp(KeyCode.LeftShift) && !is_Crouching)
         {
 
-            playerMovement.speed = moveSpeed;
+            playerMovement.speed = move_Speed;
 
-            playerFootsteps.stepDistance = walkStepDistance;
-            playerFootsteps.volumeMin = walkVolumeMin;
-            playerFootsteps.volumeMax = walkVolumeMax;
+            player_Footsteps.stepDistance = walk_Step_Distance;
+            player_Footsteps.volumeMin = walk_Volume_Min;
+            player_Footsteps.volumeMax = walk_Volume_Max;
 
         }
 
-        if (Input.GetKey(KeyCode.LeftShift) && !isCrouching)
+        if (Input.GetKey(KeyCode.LeftShift) && !is_Crouching)
         {
 
-            sprintValue -= sprintTreshold * Time.deltaTime;
+            sprint_Value -= sprint_Treshold * Time.deltaTime;
 
-            if (sprintValue <= 0f)
+            if (sprint_Value <= 0f)
             {
 
-                sprintValue = 0f;
+                sprint_Value = 0f;
 
                 // reset the speed and sound
-                playerMovement.speed = moveSpeed;
-                playerFootsteps.stepDistance = walkStepDistance;
-                playerFootsteps.volumeMin = walkVolumeMin;
-                playerFootsteps.volumeMax = walkVolumeMax;
+                playerMovement.speed = move_Speed;
+                player_Footsteps.stepDistance = walk_Step_Distance;
+                player_Footsteps.volumeMin = walk_Volume_Min;
+                player_Footsteps.volumeMax = walk_Volume_Max;
 
 
             }
 
-            // playerStats.DisplayStaminaStats(sprintValue);
+            player_Stats.DisplayStaminaStats(sprint_Value);
 
         }
         else
         {
 
-            if (sprintValue != 100f)
+            if (sprint_Value != 100f)
             {
 
-                sprintValue += (sprintTreshold / 2f) * Time.deltaTime;
+                sprint_Value += (sprint_Treshold / 2f) * Time.deltaTime;
 
-                // playerStats.DisplayStaminaStats(sprintValue);
+                player_Stats.DisplayStaminaStats(sprint_Value);
 
-                if (sprintValue > 100f)
+                if (sprint_Value > 100f)
                 {
-                    sprintValue = 100f;
+                    sprint_Value = 100f;
                 }
 
             }
 
         }
+
+
     }
 
     void Crouch()
@@ -137,36 +140,35 @@ public class PlayerSprintAndCrouch : MonoBehaviour
         {
 
             // if we are crouching - stand up
-            if (isCrouching)
+            if (is_Crouching)
             {
 
-                lookRoot.localPosition = new Vector3(0f, standHeight, 0f);
-                playerMovement.speed = moveSpeed;
+                look_Root.localPosition = new Vector3(0f, stand_Height, 0f);
+                playerMovement.speed = move_Speed;
 
-                playerFootsteps.stepDistance = walkStepDistance;
-                playerFootsteps.volumeMin = walkVolumeMin;
-                playerFootsteps.volumeMax = walkVolumeMax;
+                player_Footsteps.stepDistance = walk_Step_Distance;
+                player_Footsteps.volumeMin = walk_Volume_Min;
+                player_Footsteps.volumeMax = walk_Volume_Max;
 
-                isCrouching = false;
+                is_Crouching = false;
 
             }
             else
             {
                 // if we are not crouching - crouch
 
-                lookRoot.localPosition = new Vector3(0f, crouchHeight, 0f);
-                playerMovement.speed = crouchSpeed;
+                look_Root.localPosition = new Vector3(0f, crouch_Height, 0f);
+                playerMovement.speed = crouch_Speed;
 
-                playerFootsteps.stepDistance = crouchStepDistance;
-                playerFootsteps.volumeMin = crouchVolume;
-                playerFootsteps.volumeMax = crouchVolume;
+                player_Footsteps.stepDistance = crouch_Step_Distance;
+                player_Footsteps.volumeMin = crouch_Volume;
+                player_Footsteps.volumeMax = crouch_Volume;
 
-                isCrouching = true;
+                is_Crouching = true;
 
             }
 
-        } // if we press c
+        }
+    }
 
-
-    } // crouch
 }

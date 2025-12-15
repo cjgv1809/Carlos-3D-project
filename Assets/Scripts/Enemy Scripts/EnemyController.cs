@@ -13,40 +13,40 @@ public enum EnemyState
 public class EnemyController : MonoBehaviour
 {
 
-    private EnemyAnimator enemyAnim;
+    private EnemyAnimator enemy_Anim;
     private NavMeshAgent navAgent;
 
-    private EnemyState enemyState;
+    private EnemyState enemy_State;
 
-    public float walkSpeed = 0.5f;
-    public float runSpeed = 4f;
+    public float walk_Speed = 0.5f;
+    public float run_Speed = 4f;
 
-    public float chaseDistance = 7f;
-    private float currentChaseDistance;
-    public float attackDistance = 1.8f;
-    public float chaseAfterAttackDistance = 2f;
+    public float chase_Distance = 7f;
+    private float current_Chase_Distance;
+    public float attack_Distance = 1.8f;
+    public float chase_After_Attack_Distance = 2f;
 
-    public float patrolRadiusMin = 20f, patrolRadiusMax = 60f;
-    public float patrolForThisTime = 15f;
-    private float patrolTimer;
+    public float patrol_Radius_Min = 20f, patrol_Radius_Max = 60f;
+    public float patrol_For_This_Time = 15f;
+    private float patrol_Timer;
 
-    public float waitBeforeAttack = 2f;
-    private float attackTimer;
+    public float wait_Before_Attack = 2f;
+    private float attack_Timer;
 
     private Transform target;
 
-    public GameObject attackPoint;
+    public GameObject attack_Point;
 
-    //private EnemyAudio enemy_Audio;
+    private EnemyAudio enemy_Audio;
 
     void Awake()
     {
-        enemyAnim = GetComponent<EnemyAnimator>();
+        enemy_Anim = GetComponent<EnemyAnimator>();
         navAgent = GetComponent<NavMeshAgent>();
 
         target = GameObject.FindWithTag(Tags.PLAYER_TAG).transform;
 
-        //enemy_Audio = GetComponentInChildren<EnemyAudio>();
+        enemy_Audio = GetComponentInChildren<EnemyAudio>();
 
     }
 
@@ -54,17 +54,17 @@ public class EnemyController : MonoBehaviour
     void Start()
     {
 
-        enemyState = EnemyState.PATROL;
+        enemy_State = EnemyState.PATROL;
 
-        patrolTimer = patrolForThisTime;
+        patrol_Timer = patrol_For_This_Time;
 
         // when the enemy first gets to the player
         // attack right away
-        attackTimer = waitBeforeAttack;
+        attack_Timer = wait_Before_Attack;
 
         // memorize the value of chase distance
         // so that we can put it back
-        currentChaseDistance = chaseDistance;
+        current_Chase_Distance = chase_Distance;
 
     }
 
@@ -72,17 +72,17 @@ public class EnemyController : MonoBehaviour
     void Update()
     {
 
-        if (enemyState == EnemyState.PATROL)
+        if (enemy_State == EnemyState.PATROL)
         {
             Patrol();
         }
 
-        if (enemyState == EnemyState.CHASE)
+        if (enemy_State == EnemyState.CHASE)
         {
             Chase();
         }
 
-        if (enemyState == EnemyState.ATTACK)
+        if (enemy_State == EnemyState.ATTACK)
         {
             Attack();
         }
@@ -94,55 +94,55 @@ public class EnemyController : MonoBehaviour
 
         // tell nav agent that he can move
         navAgent.isStopped = false;
-        navAgent.speed = walkSpeed;
+        navAgent.speed = walk_Speed;
 
         // add to the patrol timer
-        patrolTimer += Time.deltaTime;
+        patrol_Timer += Time.deltaTime;
 
-        if (patrolTimer > patrolForThisTime)
+        if (patrol_Timer > patrol_For_This_Time)
         {
 
             SetNewRandomDestination();
 
-            patrolTimer = 0f;
+            patrol_Timer = 0f;
 
         }
 
         if (navAgent.velocity.sqrMagnitude > 0)
         {
 
-            enemyAnim.Walk(true);
+            enemy_Anim.Walk(true);
 
         }
         else
         {
 
-            enemyAnim.Walk(false);
+            enemy_Anim.Walk(false);
 
         }
 
         // test the distance between the player and the enemy
-        if (Vector3.Distance(transform.position, target.position) <= chaseDistance)
+        if (Vector3.Distance(transform.position, target.position) <= chase_Distance)
         {
 
-            enemyAnim.Walk(false);
+            enemy_Anim.Walk(false);
 
-            enemyState = EnemyState.CHASE;
+            enemy_State = EnemyState.CHASE;
 
             // play spotted audio
-            //enemy_Audio.Play_ScreamSound();
+            enemy_Audio.PlayScreamSound();
 
         }
 
 
-    } // patrol
+    }
 
     void Chase()
     {
 
         // enable the agent to move again
         navAgent.isStopped = false;
-        navAgent.speed = runSpeed;
+        navAgent.speed = run_Speed;
 
         // set the player's position as the destination
         // because we are chasing(running towards) the player
@@ -151,50 +151,52 @@ public class EnemyController : MonoBehaviour
         if (navAgent.velocity.sqrMagnitude > 0)
         {
 
-            enemyAnim.Run(true);
+            enemy_Anim.Run(true);
 
         }
         else
         {
 
-            enemyAnim.Run(false);
+            enemy_Anim.Run(false);
 
         }
 
         // if the distance between enemy and player is less than attack distance
-        if (Vector3.Distance(transform.position, target.position) <= attackDistance)
+        if (Vector3.Distance(transform.position, target.position) <= attack_Distance)
         {
 
             // stop the animations
-            enemyAnim.Run(false);
-            enemyAnim.Walk(false);
-            enemyState = EnemyState.ATTACK;
+            enemy_Anim.Run(false);
+            enemy_Anim.Walk(false);
+            enemy_State = EnemyState.ATTACK;
 
             // reset the chase distance to previous
-            if (chaseDistance != currentChaseDistance)
+            if (chase_Distance != current_Chase_Distance)
             {
-                chaseDistance = currentChaseDistance;
+                chase_Distance = current_Chase_Distance;
             }
 
         }
-        else if (Vector3.Distance(transform.position, target.position) > chaseDistance)
+        else if (Vector3.Distance(transform.position, target.position) > chase_Distance)
         {
             // player run away from enemy
 
             // stop running
-            enemyAnim.Run(false);
+            enemy_Anim.Run(false);
 
-            enemyState = EnemyState.PATROL;
+            enemy_State = EnemyState.PATROL;
 
             // reset the patrol timer so that the function
             // can calculate the new patrol destination right away
-            patrolTimer = patrolForThisTime;
+            patrol_Timer = patrol_For_This_Time;
 
             // reset the chase distance to previous
-            if (chaseDistance != currentChaseDistance)
+            if (chase_Distance != current_Chase_Distance)
             {
-                chaseDistance = currentChaseDistance;
+                chase_Distance = current_Chase_Distance;
             }
+
+
         }
 
     }
@@ -205,31 +207,33 @@ public class EnemyController : MonoBehaviour
         navAgent.velocity = Vector3.zero;
         navAgent.isStopped = true;
 
-        attackTimer += Time.deltaTime;
+        attack_Timer += Time.deltaTime;
 
-        if (attackTimer > waitBeforeAttack)
+        if (attack_Timer > wait_Before_Attack)
         {
 
-            enemyAnim.Attack();
+            enemy_Anim.Attack();
 
-            attackTimer = 0f;
+            attack_Timer = 0f;
 
             // play attack sound
-            //enemy_Audio.Play_AttackSound();
+            enemy_Audio.PlayAttackSound();
 
         }
 
         if (Vector3.Distance(transform.position, target.position) >
-           attackDistance + chaseAfterAttackDistance)
+           attack_Distance + chase_After_Attack_Distance)
         {
-            enemyState = EnemyState.CHASE;
+
+            enemy_State = EnemyState.CHASE;
+
         }
     }
 
     void SetNewRandomDestination()
     {
 
-        float rand_Radius = Random.Range(patrolRadiusMin, patrolRadiusMax);
+        float rand_Radius = Random.Range(patrol_Radius_Min, patrol_Radius_Max);
 
         Vector3 randDir = Random.insideUnitSphere * rand_Radius;
         randDir += transform.position;
@@ -239,19 +243,18 @@ public class EnemyController : MonoBehaviour
         NavMesh.SamplePosition(randDir, out navHit, rand_Radius, -1);
 
         navAgent.SetDestination(navHit.position);
-
     }
 
     void TurnOnAttackPoint()
     {
-        attackPoint.SetActive(true);
+        attack_Point.SetActive(true);
     }
 
     void TurnOffAttackPoint()
     {
-        if (attackPoint.activeInHierarchy)
+        if (attack_Point.activeInHierarchy)
         {
-            attackPoint.SetActive(false);
+            attack_Point.SetActive(false);
         }
     }
 
@@ -259,5 +262,4 @@ public class EnemyController : MonoBehaviour
     {
         get; set;
     }
-
 }

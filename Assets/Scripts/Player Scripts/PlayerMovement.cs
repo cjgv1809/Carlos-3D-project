@@ -1,12 +1,10 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PlayerMovement : MonoBehaviour
 {
-    private CharacterController characterController;
+    private CharacterController controller;
     private Vector3 moveDirection;
-    
+
     public float speed = 5f;
     private float gravity = 20f;
 
@@ -15,10 +13,9 @@ public class PlayerMovement : MonoBehaviour
 
     void Awake()
     {
-        characterController = GetComponent<CharacterController>();    
+        controller = GetComponent<CharacterController>();
     }
 
-    // Update is called once per frame
     void Update()
     {
         MovePlayer();
@@ -26,32 +23,35 @@ public class PlayerMovement : MonoBehaviour
 
     void MovePlayer()
     {
-        moveDirection = new Vector3(Input.GetAxis(Axis.HORIZONTAL), 0f, Input.GetAxis(Axis.VERTICAL));
+        Vector3 input = new Vector3(
+            Input.GetAxis(Axis.HORIZONTAL),
+            0f,
+            Input.GetAxis(Axis.VERTICAL)
+        );
 
-        moveDirection = transform.TransformDirection(moveDirection);
-        moveDirection *= speed * Time.deltaTime;
+        input = transform.TransformDirection(input);
+        input *= speed;
 
         ApplyGravity();
-        characterController.Move(moveDirection);
+
+        input.y = verticalVelocity;
+
+        // SE MULTIPLICA AQUÍ (solo una vez)
+        controller.Move(input * Time.deltaTime);
     }
 
     void ApplyGravity()
     {
-
-        verticalVelocity -= gravity * Time.deltaTime;
-
-        PlayerJump();
-
-        moveDirection.y = verticalVelocity * Time.deltaTime;
-
-    }
-
-    void PlayerJump()
-    {
-
-        if (characterController.isGrounded && Input.GetKeyDown(KeyCode.Space))
+        if (controller.isGrounded)
         {
-            verticalVelocity = jumpForce;
+            verticalVelocity = -1f;
+
+            if (Input.GetKeyDown(KeyCode.Space))
+                verticalVelocity = jumpForce;
+        }
+        else
+        {
+            verticalVelocity -= gravity * Time.deltaTime;
         }
     }
 }

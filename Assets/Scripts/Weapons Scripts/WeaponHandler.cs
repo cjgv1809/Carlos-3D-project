@@ -2,30 +2,8 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum WeaponAim
-{
-    NONE,
-    SELF_AIM,
-    AIM
-}
-
-public enum WeaponFireType
-{
-    SINGLE,
-    MULTIPLE
-}
-
-public enum WeaponBulletType
-{
-    BULLET,
-    ARROW,
-    SPEAR,
-    NONE
-}
-
 public class WeaponHandler : MonoBehaviour
 {
-
     private Animator anim;
 
     public WeaponAim weaponAim;
@@ -33,11 +11,12 @@ public class WeaponHandler : MonoBehaviour
     [SerializeField]
     private GameObject muzzleFlash;
 
-    [SerializeField]
-    private AudioSource shootSound, reloadSound;
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip shootClip;
+    [SerializeField] private AudioClip reloadClip;
 
     public WeaponFireType fireType;
-
     public WeaponBulletType bulletType;
 
     public GameObject attackPoint;
@@ -45,49 +24,83 @@ public class WeaponHandler : MonoBehaviour
     void Awake()
     {
         anim = GetComponent<Animator>();
+
+        if (muzzleFlash != null)
+            muzzleFlash.SetActive(false);
+
+        if (attackPoint != null)
+            attackPoint.SetActive(false);
     }
+
+    // --------------------------
+    // ANIMACIONES
+    // --------------------------
 
     public void ShootAnimation()
     {
-        anim.SetTrigger(AnimationTags.SHOOT_TRIGGER);
+        if (anim != null)
+            anim.SetTrigger(AnimationTags.SHOOT_TRIGGER);
     }
 
     public void Aim(bool canAim)
     {
-        anim.SetBool(AnimationTags.AIM_PARAMETER, canAim);
+        if (anim != null)
+            anim.SetBool(AnimationTags.AIM_PARAMETER, canAim);
     }
 
-    void TurnOnMuzzleFlash()
+    // --------------------------
+    // EFECTOS VISUALES
+    // --------------------------
+
+    public void EnableMuzzleFlash()
     {
-        muzzleFlash.SetActive(true);
+        if (muzzleFlash != null)
+            muzzleFlash.SetActive(true);
     }
 
-    void TurnOffMuzzleFlash()
+    public void DisableMuzzleFlash()
     {
-        muzzleFlash.SetActive(false);
+        if (muzzleFlash != null)
+            muzzleFlash.SetActive(false);
     }
 
-    void PlayShootSound()
+    // --------------------------
+    // SONIDOS
+    // --------------------------
+
+    public void PlayShootSound()
     {
-        shootSound.Play();
+        if (audioSource != null && shootClip != null)
+            audioSource.PlayOneShot(shootClip);
+        // PlayOneShot = permite repetir el sonido continuamente (solución al rifle)
     }
 
-    void PlayReloadSound()
+    public void PlayReloadSound()
     {
-        reloadSound.Play();
+        if (audioSource != null && reloadClip != null)
+            audioSource.PlayOneShot(reloadClip);
     }
 
-    void TurnOnAttackPoint()
+    // --------------------------
+    // ATAQUE CUERPO A CUERPO
+    // --------------------------
+
+    public void TurnOnAttackPoint()
     {
-        attackPoint.SetActive(true);
+        if (attackPoint != null)
+            attackPoint.SetActive(true);
     }
 
-    void TurnOffAttackPoint()
+    public void TurnOffAttackPoint()
     {
-        if (attackPoint.activeInHierarchy)
-        {
+        if (attackPoint != null && attackPoint.activeInHierarchy)
             attackPoint.SetActive(false);
-        }
     }
 
+    // --------------------------
+    // COMPATIBILIDAD CON ANIMATION EVENTS
+    // --------------------------
+
+    public void TurnOnMuzzleFlash() => EnableMuzzleFlash();
+    public void TurnOffMuzzleFlash() => DisableMuzzleFlash();
 }

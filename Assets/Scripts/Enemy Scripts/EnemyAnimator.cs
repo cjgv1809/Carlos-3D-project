@@ -4,7 +4,6 @@ using UnityEngine;
 
 public class EnemyAnimator : MonoBehaviour
 {
-
     private Animator anim;
 
     void Awake()
@@ -31,5 +30,4 @@ public class EnemyAnimator : MonoBehaviour
     {
         anim.SetTrigger(AnimationTags.DEAD_TRIGGER);
     }
-
 }

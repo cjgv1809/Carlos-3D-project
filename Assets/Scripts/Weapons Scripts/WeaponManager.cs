@@ -1,25 +1,14 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class WeaponManager : MonoBehaviour
 {
-    [SerializeField]
-    private WeaponHandler[] weapons;
+    [SerializeField] private WeaponHandler[] weapons;
 
-    private int currentWeaponIndex;
+    private int currentWeaponIndex = 0;
 
     void Start()
     {
-        // Desactiva todas las armas antes de activar una
-        foreach (var weapon in weapons)
-            weapon.gameObject.SetActive(false);
-
-        if (weapons.Length > 0)
-        {
-            currentWeaponIndex = 0;
-            weapons[currentWeaponIndex].gameObject.SetActive(true);
-        }
+        InitializeWeapons();
     }
 
     void Update()
@@ -28,53 +17,55 @@ public class WeaponManager : MonoBehaviour
         HandleMouseScroll();
     }
 
-    // Cambiar con teclas numéricas (1, 2, 3...)
+    void InitializeWeapons()
+    {
+        if (weapons == null || weapons.Length == 0) return;
+
+        foreach (var weapon in weapons)
+            if (weapon) weapon.gameObject.SetActive(false);
+
+        weapons[0].gameObject.SetActive(true);
+        currentWeaponIndex = 0;
+    }
+
     void HandleKeyboardInput()
     {
+        if (weapons == null) return;
+
         for (int i = 0; i < weapons.Length; i++)
         {
             if (Input.GetKeyDown(KeyCode.Alpha1 + i))
             {
                 TurnOnSelectedWeapon(i);
-                break;
+                return;
             }
         }
     }
 
-    // Cambiar con la rueda del mouse
     void HandleMouseScroll()
     {
+        if (weapons == null || weapons.Length == 0) return;
+
         float scroll = Input.GetAxis(MouseAxis.MOUSE_SCROLLWHEEL);
 
-        if (scroll > 0f) // Scroll hacia arriba
-        {
-            int prevIndex = (currentWeaponIndex - 1 + weapons.Length) % weapons.Length;
-            TurnOnSelectedWeapon(prevIndex);
-        }
-        else if (scroll < 0f) // Scroll hacia abajo
-        {
-            int nextIndex = (currentWeaponIndex + 1) % weapons.Length;
-            TurnOnSelectedWeapon(nextIndex);
-        }
+        if (scroll > 0f)
+            TurnOnSelectedWeapon((currentWeaponIndex - 1 + weapons.Length) % weapons.Length);
+        else if (scroll < 0f)
+            TurnOnSelectedWeapon((currentWeaponIndex + 1) % weapons.Length);
     }
 
     void TurnOnSelectedWeapon(int weaponIndex)
     {
-        if (weaponIndex < 0 || weaponIndex >= weapons.Length)
-            return;
+        if (weaponIndex == currentWeaponIndex) return;
 
-        if (currentWeaponIndex == weaponIndex)
-            return;
-
-        // Desactiva la actual
-        weapons[currentWeaponIndex].gameObject.SetActive(false);
-
-        // Activa la nueva
-        weapons[weaponIndex].gameObject.SetActive(true);
+        weapons[currentWeaponIndex]?.gameObject.SetActive(false);
+        weapons[weaponIndex]?.gameObject.SetActive(true);
 
         currentWeaponIndex = weaponIndex;
     }
 
     public WeaponHandler GetCurrentSelectedWeapon() =>
-        weapons.Length > 0 ? weapons[currentWeaponIndex] : null;
+        (weapons != null && weapons.Length > 0)
+        ? weapons[currentWeaponIndex]
+        : null;
 }
